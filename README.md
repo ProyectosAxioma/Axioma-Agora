@@ -124,6 +124,11 @@ Si agregas, renombras o eliminas algún campo:
 ### 4. `public/robots.txt` y Despliegue en Producción
 - Al publicar en tu dominio final, actualiza `SITE_URL` en [`src/consts.ts`](./src/consts.ts) y descomenta/actualiza la línea `Sitemap:` en [`public/robots.txt`](./public/robots.txt).
 - Por defecto, en [`astro.config.mjs`](./astro.config.mjs), las integraciones `react()` y `keystatic()` solo se cargan durante `astro dev`, permitiendo compilar el sitio como 100% estático (`npm run build`) para cualquier hosting estático (Netlify, Vercel, Cloudflare Pages, etc.).
+- **Nota para Cloudflare Workers (modo estático):** Si despliegas en **Cloudflare Workers** en lugar de **Cloudflare Pages**, deja el comando de compilación en `npm run build` y configura el comando de despliegue (*Deploy command*) como:
+  ```bash
+  npx wrangler deploy --assets=./dist --name=tu-worker --compatibility-date=2026-12-12
+  ```
+  Esto sube `./dist` directamente como *Static Assets* y evita que el autoconfigurador de Wrangler intente instalar `@astrojs/cloudflare` al vuelo.
 - Si deseas habilitar `/keystatic` en producción (por ejemplo, en **Netlify** o **Vercel**) conectado a GitHub:
   1. Instala el adaptador correspondiente: `npx astro add netlify` o `npx astro add vercel`.
   2. En [`astro.config.mjs`](./astro.config.mjs), agrega el adaptador y mueve `react()` y `keystatic()` fuera del condicional `isDev`.
