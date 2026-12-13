@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /keystatic
+Disallow: /api/keystatic
+
+# Reemplaza con tu dominio real al desplegar en producción:
+# Sitemap: https://tusitio.com/sitemap-index.xml

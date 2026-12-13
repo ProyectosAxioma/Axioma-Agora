@@ -1,12 +1,57 @@
 ---
+import { getCollection } from "astro:content";
+import { Icon } from "astro-icon/components";
 import Layout from "../layouts/Layout.astro";
 import CarruselDestacados from "../components/CarruselDestacados.astro";
 import CarruselCategorias from "../components/CarruselCategorias.astro";
 import OfertaEspecial from "../components/OfertaEspecial.astro";
-import { SITE_TITLE } from "../consts";
+import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+
+const productos = await getCollection("productos");
+const hayProductos = productos.length > 0;
+const hayDestacados = productos.some(
+    (producto) => producto.data.destacado === true && producto.data.disponibilidad
+);
 ---
 <Layout title={SITE_TITLE}>
-    <CarruselDestacados />
-    <CarruselCategorias />
-    <OfertaEspecial />
+    <main>
+        {hayDestacados ? (
+            <CarruselDestacados />
+        ) : (
+            <section class="hero min-h-[55vh] bg-base-200 mb-12">
+                <div class="hero-content text-center px-4 py-14 max-w-3xl">
+                    <div>
+                        <div class="w-16 h-16 bg-primary/15 text-primary rounded-2xl flex items-center justify-center mx-auto mb-6">
+                            <Icon name="tabler:building-store" class="w-9 h-9" />
+                        </div>
+                        <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold leading-tight mb-4">
+                            {SITE_TITLE}
+                        </h1>
+                        <p class="text-base sm:text-lg opacity-80 mb-8 leading-relaxed">
+                            {SITE_DESCRIPTION}
+                        </p>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            {hayProductos ? (
+                                <a href="/productos/" class="btn btn-primary btn-lg gap-2">
+                                    <Icon name="tabler:shopping-bag" class="w-5 h-5" />
+                                    Explorar catálogo
+                                </a>
+                            ) : (
+                                <a href="/contacto/" class="btn btn-primary btn-lg gap-2">
+                                    <Icon name="tabler:message-circle" class="w-5 h-5" />
+                                    Contáctanos
+                                </a>
+                            )}
+                            <a href="/blog/" class="btn btn-outline btn-lg gap-2">
+                                <Icon name="tabler:article" class="w-5 h-5" />
+                                Leer el blog
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        )}
+        <CarruselCategorias />
+        <OfertaEspecial />
+    </main>
 </Layout>

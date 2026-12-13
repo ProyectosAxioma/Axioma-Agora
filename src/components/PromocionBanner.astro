@@ -1,0 +1,94 @@
+---
+import { Icon } from 'astro-icon/components';
+import { SITE_TIMEZONE } from '../consts';
+import { obtenerPromocionTienda } from '../data/promocionTienda';
+
+const promo = await obtenerPromocionTienda();
+const esEnlaceExterno = promo?.enlaceBoton ? /^https?:\/\//i.test(promo.enlaceBoton) : false;
+---
+
+{promo && (
+	<div
+		id="banner-promocion-tienda"
+		data-promo-tienda-vigencia={promo.fechaFin || undefined}
+		class="bg-neutral text-neutral-content border-b border-neutral-content/15"
+		role="region"
+		aria-label="Anuncio promocional de la tienda"
+	>
+		<div class="container mx-auto px-4 py-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-xs sm:text-sm">
+			<div class="flex flex-wrap items-center justify-center gap-2">
+				<Icon name="tabler:rosette-discount" class="w-5 h-5 shrink-0" />
+				{promo.etiqueta && (
+					<span class="badge badge-sm bg-neutral-content/20 text-neutral-content border-0 font-bold">
+						{promo.etiqueta}
+					</span>
+				)}
+				<p class="leading-snug">
+					<strong class="font-bold">{promo.mensaje}</strong>
+					{promo.vigencia && <span class="opacity-90"> · {promo.vigencia}</span>}
+				</p>
+			</div>
+			{promo.enlaceBoton && promo.textoBoton && (
+				<a
+					href={promo.enlaceBoton}
+					target={esEnlaceExterno ? '_blank' : undefined}
+					rel={esEnlaceExterno ? 'noopener noreferrer' : undefined}
+					class="btn btn-xs sm:btn-sm bg-neutral-content text-neutral border-0 hover:bg-neutral-content/90 font-bold gap-1 shrink-0"
+				>
+					{promo.textoBoton}
+					<Icon name="tabler:arrow-right" class="w-3.5 h-3.5" />
+				</a>
+			)}
+		</div>
+	</div>
+)}
+
+{promo?.fechaFin && (
+	<script is:inline data-zona-horaria={SITE_TIMEZONE}>
+		(function () {
+			const scriptEl = document.currentScript;
+			const zonaHoraria = scriptEl?.getAttribute('data-zona-horaria') || 'America/Mexico_City';
+
+			function obtenerFechaHoyTienda() {
+				try {
+					const partes = new Intl.DateTimeFormat('en-US', {
+						timeZone: zonaHoraria,
+						year: 'numeric',
+						month: '2-digit',
+						day: '2-digit',
+					}).formatToParts(new Date());
+					const year = partes.find((p) => p.type === 'year')?.value;
+					const month = partes.find((p) => p.type === 'month')?.value;
+					const day = partes.find((p) => p.type === 'day')?.value;
+					if (year && month && day) {
+						return `${year}-${month}-${day}`;
+					}
+				} catch (e) {}
+				const ahora = new Date();
+				return (
+					ahora.getFullYear() +
+					'-' +
+					String(ahora.getMonth() + 1).padStart(2, '0') +
+					'-' +
+					String(ahora.getDate()).padStart(2, '0')
+				);
+			}
+
+			function verificarVigenciaPromo() {
+				const hoy = obtenerFechaHoyTienda();
+				document.querySelectorAll('[data-promo-tienda-vigencia]').forEach((el) => {
+					const fechaFin = el.getAttribute('data-promo-tienda-vigencia');
+					if (fechaFin && hoy > fechaFin) {
+						el.classList.add('hidden');
+						el.classList.remove('flex');
+					}
+				});
+			}
+
+			verificarVigenciaPromo();
+			if (document.readyState === 'loading') {
+				document.addEventListener('DOMContentLoaded', verificarVigenciaPromo);
+			}
+		})();
+	</script>
+)}

@@ -3,19 +3,154 @@
 // all pages through the use of the <BaseHead /> component.
 import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
-import FallbackImage from '../assets/blog-placeholder-1.jpg';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
-import { Font } from 'astro:assets';
+import { Font, getImage } from 'astro:assets';
+import FallbackImage from '../assets/og-default.jpg';
+import {
+	SITE_DESCRIPTION,
+	SITE_KEYWORDS,
+	SITE_LOCALE,
+	SITE_TITLE,
+	SITE_URL,
+	TEMA_CLARO,
+	TEMA_OSCURO,
+} from '../consts';
+import { obtenerDatosContacto } from '../data/contacto';
 
 interface Props {
 	title: string;
 	description?: string;
-	image?: ImageMetadata;
+	image?: ImageMetadata | string;
+	noindex?: boolean;
+	ogType?: 'website' | 'article';
+	jsonLdExtra?: Record<string, unknown>;
 }
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const baseSite = Astro.site ?? Astro.url;
+const canonicalURL = new URL(Astro.url.pathname, baseSite);
+const ogLocale = SITE_LOCALE.replaceAll('-', '_');
 
-const { title, description = SITE_DESCRIPTION, image = FallbackImage } = Astro.props;
+const {
+	title,
+	description = SITE_DESCRIPTION,
+	image = FallbackImage,
+	noindex = false,
+	ogType = 'website',
+	jsonLdExtra,
+} = Astro.props;
+
+const descripcionMeta = description.replace(/\s+/g, ' ').trim();
+
+const escalaStore = Math.min(1, FallbackImage.width / 1200, FallbackImage.height / 630);
+const storeW = Math.max(1, Math.round(1200 * escalaStore));
+const storeH = Math.max(1, Math.round(630 * escalaStore));
+const storeImageOptimizada = await getImage({
+	src: FallbackImage,
+	width: storeW,
+	height: storeH,
+	fit: 'cover',
+	format: 'jpeg',
+});
+const storeImageURL = new URL(storeImageOptimizada.src, baseSite).toString();
+
+let imageSrc: string;
+let ogWidth: number | undefined;
+let ogHeight: number | undefined;
+if (typeof image === 'string') {
+	const limpia = image.trim();
+	if (limpia) {
+		imageSrc = limpia;
+	} else {
+		imageSrc = storeImageOptimizada.src;
+		ogWidth = storeW;
+		ogHeight = storeH;
+	}
+} else if (image === FallbackImage || image.format === 'svg') {
+	imageSrc = storeImageOptimizada.src;
+	ogWidth = storeW;
+	ogHeight = storeH;
+} else {
+	const escalaOg = Math.min(1, image.width / 1200, image.height / 630);
+	const targetOgW = Math.max(1, Math.round(1200 * escalaOg));
+	const targetOgH = Math.max(1, Math.round(630 * escalaOg));
+	const ogOptimizada = await getImage({
+		src: image,
+		width: targetOgW,
+		height: targetOgH,
+		fit: 'cover',
+		format: 'jpeg',
+	});
+	imageSrc = ogOptimizada.src;
+	ogWidth = targetOgW;
+	ogHeight = targetOgH;
+}
+
+const ogImageURL = new URL(imageSrc, baseSite).toString();
+const { telefonos, telefonoPrincipal, correo, sameAs } = await obtenerDatosContacto();
+const palabrasClave = SITE_KEYWORDS.split(',')
+	.map((k) => k.trim())
+	.filter(Boolean);
+
+// Datos estructurados JSON-LD genéricos para tienda en línea (personalizable según tu negocio)
+const siteUrlObj = new URL(SITE_URL);
+const storeUrlNormalizada = `${siteUrlObj.origin}${siteUrlObj.pathname === '/' ? '' : siteUrlObj.pathname.replace(/\/+$/, '')}`;
+const storeId = `${storeUrlNormalizada}/#store`;
+const jsonLdStore = {
+	'@type': 'Store',
+	'@id': storeId,
+	name: SITE_TITLE,
+	description: SITE_DESCRIPTION,
+	url: storeUrlNormalizada,
+	image: storeImageURL,
+	telephone: telefonoPrincipal?.numero ? `+${telefonoPrincipal.numero}` : undefined,
+	email: correo || undefined,
+	sameAs: sameAs.length > 0 ? sameAs : undefined,
+	contactPoint:
+		telefonos.length > 1
+			? telefonos.map((tel) => ({
+					'@type': 'ContactPoint',
+					telephone: `+${tel.numero}`,
+					contactType: tel.etiqueta || 'customer service',
+				}))
+			: undefined,
+	knowsAbout: palabrasClave.length > 0 ? palabrasClave : undefined,
+};
+
+let jsonLdExtraFinal: Record<string, unknown> | null = null;
+if (jsonLdExtra) {
+	const { '@context': _ctx, ...restoExtra } = jsonLdExtra;
+	const extraEnriquecido: Record<string, unknown> = {
+		...restoExtra,
+		image: restoExtra.image ?? ogImageURL,
+	};
+	if (restoExtra['@type'] === 'BlogPosting') {
+		extraEnriquecido.mainEntityOfPage = canonicalURL.toString();
+		extraEnriquecido.publisher = { '@id': storeId };
+	} else if (
+		restoExtra['@type'] === 'Product' &&
+		restoExtra.offers &&
+		typeof restoExtra.offers === 'object'
+	) {
+		extraEnriquecido.url = canonicalURL.toString();
+		extraEnriquecido.offers = {
+			...(restoExtra.offers as Record<string, unknown>),
+			url: canonicalURL.toString(),
+			seller: { '@id': storeId },
+		};
+	}
+	jsonLdExtraFinal = extraEnriquecido;
+}
+
+const jsonLdPayload = jsonLdExtraFinal
+	? {
+			'@context': 'https://schema.org',
+			'@graph': [jsonLdStore, jsonLdExtraFinal],
+		}
+	: {
+			'@context': 'https://schema.org',
+			...jsonLdStore,
+		};
+
+const jsonLdSeguro = JSON.stringify(jsonLdPayload).replace(/</g, '\\u003c');
 ---
 
 <!-- Global Metadata -->
@@ -28,37 +163,54 @@ const { title, description = SITE_DESCRIPTION, image = FallbackImage } = Astro.p
 	rel="alternate"
 	type="application/rss+xml"
 	title={SITE_TITLE}
-	href={new URL('rss.xml', Astro.site)}
+	href={new URL('rss.xml', `${storeUrlNormalizada}/`)}
 />
 <meta name="generator" content={Astro.generator} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
 
 <Font cssVariable="--font-atkinson" preload />
 
 <!-- Inicialización temprana del tema para evitar parpadeo (FOUC) -->
-<script is:inline>
+<script is:inline data-tema-claro={TEMA_CLARO} data-tema-oscuro={TEMA_OSCURO}>
 	(function () {
-		const TEMA_CLARO = 'corporate';
-		const TEMA_OSCURO = 'business';
-		const temaGuardado = localStorage.getItem('preferencia-tema');
+		const scriptEl = document.currentScript;
+		const temaClaro = scriptEl?.getAttribute('data-tema-claro') || 'corporate';
+		const temaOscuro = scriptEl?.getAttribute('data-tema-oscuro') || 'business';
+		let temaGuardado = null;
+		try {
+			temaGuardado = localStorage.getItem('preferencia-tema');
+		} catch (e) {}
 		const sistemaOscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
 		const esOscuro = temaGuardado === 'oscuro' || (!temaGuardado && sistemaOscuro);
-		document.documentElement.setAttribute('data-theme', esOscuro ? TEMA_OSCURO : TEMA_CLARO);
+		document.documentElement.setAttribute('data-theme', esOscuro ? temaOscuro : temaClaro);
+		document.documentElement.classList.toggle('dark', esOscuro);
 	})();
 </script>
 
 <!-- Canonical URL -->
-<link rel="canonical" href={canonicalURL} />
+{!noindex && <link rel="canonical" href={canonicalURL} />}
 
 <!-- Primary Meta Tags -->
 <title>{title}</title>
-<meta name="description" content={description} />
+<meta name="description" content={descripcionMeta} />
 
 <!-- Open Graph / Facebook -->
-<meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={SITE_TITLE} />
+<meta property="og:locale" content={ogLocale} />
+{!noindex && <meta property="og:url" content={canonicalURL} />}
 <meta property="og:title" content={title} />
-<meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image.src, Astro.url)} />
+<meta property="og:description" content={descripcionMeta} />
+<meta property="og:image" content={ogImageURL} />
+{ogWidth && <meta property="og:image:width" content={String(ogWidth)} />}
+{ogHeight && <meta property="og:image:height" content={String(ogHeight)} />}
+<meta property="og:image:alt" content={title} />
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={descripcionMeta} />
+<meta name="twitter:image" content={ogImageURL} />
+
+<!-- JSON-LD Datos estructurados -->
+{!noindex && <script is:inline type="application/ld+json" set:html={jsonLdSeguro} />}

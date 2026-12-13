@@ -1,13 +1,16 @@
 ---
+import { SITE_LOCALE } from '../consts';
+
 interface Props {
 	date: Date;
 }
 const { date } = Astro.props;
 ---
 <time datetime={date.toISOString()} class="opacity-70 text-sm font-medium">
-	{date.toLocaleDateString('es-MX', {
+	{date.toLocaleDateString(SITE_LOCALE, {
 		year: 'numeric',
 		month: 'long',
 		day: 'numeric',
+		timeZone: 'UTC',
 	})}
 </time>
