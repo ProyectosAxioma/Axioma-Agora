@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Proyectos-axioma/Axioma-Agora.git"
+    "url": "https://github.com/ProyectosAxioma/Axioma-Agora.git"
   },
   "engines": {
     "node": ">=22.23.4"

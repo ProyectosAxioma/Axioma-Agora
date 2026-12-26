@@ -2,7 +2,7 @@
 
 **Axioma Ágora** es una plantilla moderna, rápida y personalizable de catálogo/e-commerce con **carrito y pedidos vía WhatsApp**, **Blog integrado** y panel de administración **Keystatic CMS**, construida con **Astro**, **Tailwind CSS v4** y **DaisyUI v5**.
 
-Desarrollada por **[Proyectos Axioma](https://github.com/Proyectos-axioma/Axioma-Agora)** bajo licencia **MIT**.
+Desarrollada por **[Proyectos Axioma](https://github.com/ProyectosAxioma/Axioma-Agora)** bajo licencia **MIT**.
 
 ---
 
@@ -45,7 +45,7 @@ export const SITE_TITLE = 'Axioma Ágora';
 export const SITE_DESCRIPTION = 'Descripción de tu tienda para buscadores (SEO)';
 export const SITE_KEYWORDS = 'tienda en línea, catálogo de productos, compras por WhatsApp';
 export const SITE_PROPIETARIO = 'Proyectos Axioma'; // Autor por defecto en el blog
-export const GITHUB_REPO = 'Proyectos-axioma/Axioma-Agora'; // usuario/repositorio para Keystatic
+export const GITHUB_REPO = 'ProyectosAxioma/Axioma-Agora'; // usuario/repositorio para Keystatic
 export const SITE_URL = 'https://tusitio.com'; // Dominio final de producción
 export const SITE_LOCALE = 'es-MX'; // Idioma y formato de fechas/precios (ej. es-ES, es-CO, en-US)
 export const SITE_TIMEZONE = 'America/Mexico_City'; // Zona horaria IANA para vigencia de promociones
@@ -142,13 +142,13 @@ Si agregas, renombras o eliminas algún campo:
 Este proyecto se distribuye bajo la **Licencia MIT**. Eres libre de usar, copiar, modificar y distribuir esta plantilla para proyectos personales o comerciales.
 
 ### 🔗 Sobre el icono de GitHub en el Footer
-En [`src/components/Footer.astro`](./src/components/Footer.astro), el icono de GitHub apunta por defecto a `https://github.com/Proyectos-axioma/Axioma-Agora` como firma del autor original. Puedes actualizarlo a tu propio repositorio usando `GITHUB_REPO` desde `../consts` o retirarlo libremente si tu proyecto es privado.
+En [`src/components/Footer.astro`](./src/components/Footer.astro), el icono de GitHub apunta por defecto a `https://github.com/ProyectosAxioma/Axioma-Agora` como firma del autor original. Puedes actualizarlo a tu propio repositorio usando `GITHUB_REPO` desde `../consts` o retirarlo libremente si tu proyecto es privado.
 
 ---
 
 ## 🙌 Créditos, Transparencia y Agradecimientos
 
-- Creado y mantenido por **[Proyectos Axioma](https://github.com/Proyectos-axioma/Axioma-Agora)**.
+- Creado y mantenido por **[Proyectos Axioma](https://github.com/ProyectosAxioma/Axioma-Agora)**.
 - Construido inicialmente a partir de la plantilla oficial **[Astro Starter Kit: Blog](https://github.com/withastro/astro/tree/main/examples/blog)** (bajo licencia MIT) y evolucionado con mejoras de catálogo, carrito por WhatsApp, singletons en Keystatic CMS, Tailwind CSS v4 y DaisyUI v5.
 - El diseño original de la plantilla base de Astro estuvo inspirado en **[Bear Blog](https://github.com/HermanMartinus/bearblog/)** de [Herman Martinus](https://herman.bearblog.dev).
 - 🤖 **Nota sobre el uso de IA:** Durante el desarrollo de esta plantilla se utilizó Inteligencia Artificial (**Gemini 3.1 Pro**, **Gemini 4 Argon** y **Gemini 4 Neon**) para la creación y revisión de componentes y código.
